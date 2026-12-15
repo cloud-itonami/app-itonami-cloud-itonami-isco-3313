@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3313
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.accountingsupportpractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3313")
+  (:iri-base "https://itonami.cloud/ns/accounting-support-practice#")
+
+  (class :accounting-support-practice/TransactionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/transactionDate :accounting-support-practice/amount :accounting-support-practice/currencyCode :accounting-support-practice/sourceDocumentId :accounting-support-practice/isReconciled])
+    (:invariant "No ledger entry may be committed without a governor decision of code 'commit' or 'approve' from the same actor run.")
+    (:meaning "governor"))
+
+  (class :accounting-support-practice/SourceDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/documentType :accounting-support-practice/intakeTimestamp :accounting-support-practice/archiveLocation :accounting-support-practice/extractionConfidence])
+    (:invariant "The actor state graph must follow the transition order :intake -> :advise -> :govern -> :decide -> :commit, with :hold and :request-approval")
+    (:meaning "actor"))
+
+  (class :accounting-support-practice/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/postingDate :accounting-support-practice/debitAccount :accounting-support-practice/creditAccount :accounting-support-practice/postedAmount :accounting-support-practice/isLocked])
+    (:invariant "The advisor must produce a recommendation before the governor phase is entered; the governor never receives an unadvised transaction.")
+    (:meaning "advisor"))
+
+  (class :accounting-support-practice/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/decisionTimestamp :accounting-support-practice/decisionCode :accounting-support-practice/isHardHold :accounting-support-practice/governorVersion])
+    (:invariant "All ledger entries are append-only; no existing entry may be mutated or deleted, only new reversing entries may be added.")
+    (:meaning "store"))
+
+  (class :accounting-support-practice/ActorRun
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/startedAt :accounting-support-practice/completedAt :accounting-support-practice/currentState :accounting-support-practice/isEscalated :accounting-support-practice/retryCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single execution of the AccountingSupportActor state graph pipeline."))
+
+  (class :accounting-support-practice/PracticeProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:accounting-support-practice/DomainGovernedArtifact])
+    (:primary-key :accounting-support-practice/entityId)
+    (:required [:accounting-support-practice/entityId :accounting-support-practice/practiceName :accounting-support-practice/iscoCode :accounting-support-practice/licenseType :accounting-support-practice/foundedAt :accounting-support-practice/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Configuration and identity record for the independent accounting support practice."))
+
+  (relation :accounting-support-practice/sourceDocumentContainsTransaction
+    (:from :accounting-support-practice/SourceDocument)
+    (:to :accounting-support-practice/TransactionRecord)
+    (:foreign-key :accounting-support-practice/entityId))
+
+  (relation :accounting-support-practice/transactionRecordPostsToLedger
+    (:from :accounting-support-practice/TransactionRecord)
+    (:to :accounting-support-practice/LedgerEntry)
+    (:foreign-key :accounting-support-practice/entityId))
+
+  (relation :accounting-support-practice/actorRunProducesGovernorDecision
+    (:from :accounting-support-practice/ActorRun)
+    (:to :accounting-support-practice/GovernorDecision)
+    (:foreign-key :accounting-support-practice/entityId))
+
+  (relation :accounting-support-practice/practiceProfileGovernsActorRun
+    (:from :accounting-support-practice/PracticeProfile)
+    (:to :accounting-support-practice/ActorRun)
+    (:foreign-key :accounting-support-practice/entityId))
+
+  (relation :accounting-support-practice/governorDecisionAuthorizesLedgerEntry
+    (:from :accounting-support-practice/GovernorDecision)
+    (:to :accounting-support-practice/LedgerEntry)
+    (:foreign-key :accounting-support-practice/entityId))
+
+  (action :accounting-support-practice/intake-source-document
+    (:target :accounting-support-practice/SourceDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new source document captured by the archival robot into the intake queue."))
+
+  (action :accounting-support-practice/commit-ledger-entry
+    (:target :accounting-support-practice/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Post a new ledger entry after governor approval of the associated actor run."))
+
+  (action :accounting-support-practice/escalate-actor-run
+    (:target :accounting-support-practice/ActorRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flag an actor run for human-in-the-loop review when the governor issues a hard hold."))
+
+  (action :accounting-support-practice/reconcile-transaction-record
+    (:target :accounting-support-practice/TransactionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a transaction record as reconciled against its corresponding ledger entry."))
+
+  (action :accounting-support-practice/activate-practice-profile
+    (:target :accounting-support-practice/PracticeProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Set a practice profile to active status, enabling the actor pipeline for that practice."))
+
+)
