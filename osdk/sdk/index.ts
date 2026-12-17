@@ -1,22 +1,16 @@
-export {
-  activatePracticeProfile,
-  commitLedgerEntry,
-  escalateActorRun,
-  intakeSourceDocument,
-  reconcileTransactionRecord,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ActorRun,
-  GovernorDecision,
-  LedgerEntry,
-  PracticeProfile,
-  SourceDocument,
-  TransactionRecord,
+  RepositoryAnchor,
+  Isco3313ConceptNode,
+  Isco3313CrosswalkEdge,
+  Isco3313Receipt,
+  Isco3313SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
