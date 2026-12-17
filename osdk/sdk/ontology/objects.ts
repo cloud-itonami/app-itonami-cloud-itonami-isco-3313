@@ -1,6 +1,6 @@
-export { ActorRun } from './objects/ActorRun.js';
-export { GovernorDecision } from './objects/GovernorDecision.js';
-export { LedgerEntry } from './objects/LedgerEntry.js';
-export { PracticeProfile } from './objects/PracticeProfile.js';
-export { SourceDocument } from './objects/SourceDocument.js';
-export { TransactionRecord } from './objects/TransactionRecord.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isco3313ConceptNode } from './objects/Isco3313ConceptNode.js';
+export { Isco3313CrosswalkEdge } from './objects/Isco3313CrosswalkEdge.js';
+export { Isco3313Receipt } from './objects/Isco3313Receipt.js';
+export { Isco3313SchemeEntry } from './objects/Isco3313SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';

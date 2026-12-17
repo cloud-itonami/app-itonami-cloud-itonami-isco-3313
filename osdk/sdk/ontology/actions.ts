@@ -1,5 +1,3 @@
-export { activatePracticeProfile } from './actions/activatePracticeProfile.js';
-export { commitLedgerEntry } from './actions/commitLedgerEntry.js';
-export { escalateActorRun } from './actions/escalateActorRun.js';
-export { intakeSourceDocument } from './actions/intakeSourceDocument.js';
-export { reconcileTransactionRecord } from './actions/reconcileTransactionRecord.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
